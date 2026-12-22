@@ -1,6 +1,6 @@
 
 // ===========================================
-// SERI | My Portfolio
+// JEONGEUN | My Portfolio
 // JavaScript
 // ===========================================
 
@@ -23,7 +23,6 @@ console.log("JavaScript 연결 성공!");
 // 2. 햄버거 메뉴 구현
 // ===========================================
 
-// 메뉴 열림 및 닫힘 상태를 화면에 반영
 const updateMenuButton = () => {
 
     const isMenuOpen = navMenu.classList.contains("active");
@@ -39,7 +38,6 @@ const updateMenuButton = () => {
 
 };
 
-// 햄버거 버튼 클릭 이벤트
 menuToggle.addEventListener("click", () => {
 
     navMenu.classList.toggle("active");
@@ -78,15 +76,12 @@ scrollLinks.forEach((link) => {
             return;
         }
 
-        // 브라우저 기본 이동 방지
         event.preventDefault();
 
-        // 모바일 메뉴 닫기
         navMenu.classList.remove("active");
 
         updateMenuButton();
 
-        // 해당 영역으로 부드럽게 이동
         targetSection.scrollIntoView({
             behavior: "smooth"
         });
@@ -106,7 +101,6 @@ const updateScrollState = () => {
 
     const scrollPosition = window.scrollY;
 
-    // 60px 이상이면 상단 메뉴 디자인 변경
     if (scrollPosition >= 60) {
 
         header.classList.add("scrolled");
@@ -117,7 +111,6 @@ const updateScrollState = () => {
 
     }
 
-    // 300px 이상이면 상단 이동 버튼 표시
     if (scrollPosition >= 300) {
 
         scrollTopButton.classList.add("show");
@@ -130,10 +123,8 @@ const updateScrollState = () => {
 
 };
 
-// 스크롤 이벤트 감지
 window.addEventListener("scroll", updateScrollState);
 
-// 초기 스크롤 상태 적용
 updateScrollState();
 
 
@@ -155,10 +146,8 @@ scrollTopButton.addEventListener("click", () => {
 // 6. 다크 모드 및 localStorage
 // ===========================================
 
-// 기본 테마 설정
 let currentTheme = "light";
 
-// 브라우저에 저장된 테마 불러오기
 try {
 
     const savedTheme = localStorage.getItem("theme");
@@ -175,17 +164,13 @@ try {
 
 }
 
-// 현재 테마를 화면에 반영하는 함수
 const applyTheme = () => {
 
-    // HTML 테마 속성 변경
     rootElement.setAttribute("data-theme", currentTheme);
 
-    // 버튼 아이콘 변경
     themeButton.textContent =
         currentTheme === "dark" ? "☀️" : "🌙";
 
-    // 접근성 상태 변경
     themeButton.setAttribute(
         "aria-pressed",
         currentTheme === "dark"
@@ -200,17 +185,13 @@ const applyTheme = () => {
 
 };
 
-// 다크 모드 버튼 클릭 이벤트
 themeButton.addEventListener("click", () => {
 
-    // 현재 테마 변경
     currentTheme =
         currentTheme === "light" ? "dark" : "light";
 
-    // 변경된 테마 화면에 적용
     applyTheme();
 
-    // 선택한 테마를 브라우저에 저장
     try {
 
         localStorage.setItem("theme", currentTheme);
@@ -225,39 +206,28 @@ themeButton.addEventListener("click", () => {
 
 });
 
-// 홈페이지 실행 시 초기 테마 적용
 applyTheme();
 
 console.log("초기 테마:", currentTheme);
 
 
 // ===========================================
-// 다음 단계: IntersectionObserver
-// ===========================================
-
-// ===========================================
 // 7. IntersectionObserver 스크롤 애니메이션
 // ===========================================
 
-// 애니메이션을 적용할 영역 선택
 const revealSections = document.querySelectorAll(".reveal");
 
-// 브라우저의 기능 지원 여부 확인
 if ("IntersectionObserver" in window) {
 
-    // 관찰자 생성
     const revealObserver = new IntersectionObserver(
         (entries, observer) => {
 
             entries.forEach((entry) => {
 
-                // 영역이 화면에 들어온 경우
                 if (entry.isIntersecting) {
 
-                    // 콘텐츠 표시
                     entry.target.classList.add("visible");
 
-                    // 애니메이션이 반복되지 않도록 관찰 종료
                     observer.unobserve(entry.target);
 
                 }
@@ -270,7 +240,6 @@ if ("IntersectionObserver" in window) {
         }
     );
 
-    // 각 영역에 관찰 기능 적용
     revealSections.forEach((section) => {
 
         section.classList.add("reveal-ready");
@@ -280,3 +249,289 @@ if ("IntersectionObserver" in window) {
     });
 
 }
+
+
+// ===========================================
+// 8. 문의 폼 요소 선택
+// ===========================================
+
+const contactForm = document.querySelector("#contact-form");
+
+const nameInput = document.querySelector("#name");
+const emailInput = document.querySelector("#email");
+const messageInput = document.querySelector("#message");
+
+const nameError = document.querySelector("#name-error");
+const emailError = document.querySelector("#email-error");
+const messageError = document.querySelector("#message-error");
+
+const formStatus = document.querySelector("#form-status");
+
+console.log("문의 폼 연결 확인:", contactForm);
+
+
+// ===========================================
+// 9. 이메일 형식 검증 함수
+// ===========================================
+
+const validateEmail = (email) => {
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    return emailRegex.test(email);
+
+};
+
+
+// ===========================================
+// 10. 문의 폼 상태 관리
+// ===========================================
+
+const formState = {
+
+    submitted: false,
+
+    errors: {
+
+        name: "",
+        email: "",
+        message: ""
+
+    }
+
+};
+
+
+// ===========================================
+// 11. 입력값 검증 함수
+// ===========================================
+
+// 이름 검증
+const validateNameField = () => {
+
+    const name = nameInput.value.trim();
+
+    if (name === "") {
+
+        return "이름을 입력해 주세요.";
+
+    }
+
+    return "";
+
+};
+
+
+// 이메일 검증
+const validateEmailField = () => {
+
+    const email = emailInput.value.trim();
+
+    if (email === "") {
+
+        return "이메일을 입력해 주세요.";
+
+    }
+
+    if (!validateEmail(email)) {
+
+        return "올바른 이메일 형식을 입력해 주세요.";
+
+    }
+
+    return "";
+
+};
+
+
+// 문의 내용 검증
+const validateMessageField = () => {
+
+    const message = messageInput.value.trim();
+
+    if (message === "") {
+
+        return "문의 내용을 입력해 주세요.";
+
+    }
+
+    return "";
+
+};
+
+
+// ===========================================
+// 12. 오류 메시지 화면 반영
+// ===========================================
+
+const renderFieldError = (input, errorElement, errorMessage) => {
+
+    errorElement.textContent = errorMessage;
+
+    if (errorMessage !== "") {
+
+        input.classList.add("input-error");
+
+        input.setAttribute("aria-invalid", "true");
+
+    } else {
+
+        input.classList.remove("input-error");
+
+        input.setAttribute("aria-invalid", "false");
+
+    }
+
+};
+
+
+const renderFormErrors = () => {
+
+    renderFieldError(
+        nameInput,
+        nameError,
+        formState.errors.name
+    );
+
+    renderFieldError(
+        emailInput,
+        emailError,
+        formState.errors.email
+    );
+
+    renderFieldError(
+        messageInput,
+        messageError,
+        formState.errors.message
+    );
+
+};
+
+
+// ===========================================
+// 13. 문의 폼 초기화 함수
+// ===========================================
+
+const resetContactForm = () => {
+
+    // HTML 입력값 초기화
+    contactForm.reset();
+
+    // 제출 상태 초기화
+    formState.submitted = false;
+
+    // 오류 상태 초기화
+    formState.errors.name = "";
+    formState.errors.email = "";
+    formState.errors.message = "";
+
+    // 초기화된 오류 상태를 화면에 반영
+    renderFormErrors();
+
+};
+
+
+// ===========================================
+// 14. 문의 폼 제출 이벤트
+// ===========================================
+
+contactForm.addEventListener("submit", (event) => {
+
+    // 브라우저 기본 제출 동작 방지
+    event.preventDefault();
+
+    // 제출 상태 변경
+    formState.submitted = true;
+
+    // 기존 성공 메시지 초기화
+    formStatus.textContent = "";
+
+    // 각 입력값 검증
+    formState.errors.name = validateNameField();
+
+    formState.errors.email = validateEmailField();
+
+    formState.errors.message = validateMessageField();
+
+    // 오류 상태를 화면에 반영
+    renderFormErrors();
+
+    // 모든 입력값이 정상인지 확인
+    const isValid =
+        formState.errors.name === "" &&
+        formState.errors.email === "" &&
+        formState.errors.message === "";
+
+    // 오류가 있으면 실행 종료
+    if (!isValid) {
+
+        console.log("문의 폼 입력값 검증 실패");
+
+        return;
+
+    }
+
+    // 정상 입력 시 문의 폼 초기화
+    resetContactForm();
+
+    // 성공 메시지 표시
+    formStatus.textContent =
+        "입력값 검증에 성공했습니다! (실제 이메일은 전송되지 않습니다.)";
+
+    console.log("문의 폼 입력값 검증 성공");
+
+    console.log("문의 폼 초기화 완료");
+
+});
+
+
+// ===========================================
+// 15. 실시간 입력값 검증
+// ===========================================
+
+// 이름 입력값 변경 감지
+nameInput.addEventListener("input", () => {
+
+    formStatus.textContent = "";
+
+    if (!formState.submitted) {
+        return;
+    }
+
+    formState.errors.name = validateNameField();
+
+    renderFormErrors();
+
+});
+
+
+// 이메일 입력값 변경 감지
+emailInput.addEventListener("input", () => {
+
+    formStatus.textContent = "";
+
+    if (!formState.submitted) {
+        return;
+    }
+
+    formState.errors.email = validateEmailField();
+
+    renderFormErrors();
+
+});
+
+
+// 문의 내용 입력값 변경 감지
+messageInput.addEventListener("input", () => {
+
+    formStatus.textContent = "";
+
+    if (!formState.submitted) {
+        return;
+    }
+
+    formState.errors.message = validateMessageField();
+
+    renderFormErrors();
+
+});
