@@ -847,3 +847,44 @@ section[id] {
 #retry-btn[hidden] {
     display: none;
 }
+
+/* ===========================================
+   25. BONUS - 프로젝트 언어 필터
+   =========================================== */
+
+.language-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0 30px;
+}
+
+.language-filter:empty {
+    display: none;
+}
+
+.language-filter button {
+    padding: 8px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 25px;
+    background-color: var(--card-color);
+    color: var(--primary-color);
+    font-weight: bold;
+    transition: var(--transition);
+}
+
+.language-filter button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.language-filter button.active {
+    background-color: var(--primary-color);
+    color: var(--card-color);
+    border-color: var(--primary-color);
+}
+
+.project-card[hidden] {
+    display: none;
+}

@@ -768,3 +768,178 @@ retryButton.addEventListener("click", () => {
 // ===========================================
 
 fetchProjects();
+
+// ===========================================
+// 23. BONUS - 프로젝트 언어 필터
+// ===========================================
+
+const languageFilter = document.createElement("div");
+
+languageFilter.className = "language-filter";
+
+projectList.before(languageFilter);
+
+
+// 선택한 언어의 프로젝트만 표시
+const filterProjects = (language) => {
+
+    const cards = projectList.querySelectorAll(".project-card");
+
+    cards.forEach((card) => {
+
+        const cardLanguage =
+            card.querySelector(".project-meta span")?.textContent.trim();
+
+        card.hidden =
+            language !== "All" &&
+            cardLanguage !== language;
+
+    });
+
+    languageFilter.querySelectorAll("button").forEach((button) => {
+
+        const isActive = button.dataset.language === language;
+
+        button.classList.toggle("active", isActive);
+
+        button.setAttribute("aria-pressed", isActive);
+
+    });
+
+};
+
+
+// 언어별 필터 버튼 생성
+const renderLanguageFilter = () => {
+
+    languageFilter.innerHTML = "";
+
+    if (
+        projectState.loading ||
+        projectState.error ||
+        projectState.repositories.length === 0
+    ) {
+        return;
+    }
+
+    const languages = [
+        "All",
+        ...new Set(
+            projectState.repositories.map(
+                (repo) => repo.language || "기타"
+            )
+        )
+    ];
+
+    languages.forEach((language) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = language;
+        button.dataset.language = language;
+
+        button.addEventListener("click", () => {
+
+            filterProjects(language);
+
+        });
+
+        languageFilter.appendChild(button);
+
+    });
+
+    filterProjects("All");
+
+};
+
+
+// 프로젝트 목록 변경 감지
+const projectObserver = new MutationObserver(() => {
+
+    renderLanguageFilter();
+
+});
+
+projectObserver.observe(projectList, {
+    childList: true
+});
+
+renderLanguageFilter();
+
+
+// ===========================================
+// 24. BONUS - 타이핑 효과
+// ===========================================
+
+const heroTitle = document.querySelector("#hero h1");
+
+const originalTitle = heroTitle.textContent;
+
+const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
+
+if (!reducedMotion.matches) {
+
+    heroTitle.textContent = "";
+
+    let typingIndex = 0;
+
+    const typingTimer = setInterval(() => {
+
+        heroTitle.textContent =
+            originalTitle.slice(0, typingIndex + 1);
+
+        typingIndex++;
+
+        if (typingIndex >= originalTitle.length) {
+
+            clearInterval(typingTimer);
+
+        }
+
+    }, 100);
+
+}
+
+
+// ===========================================
+// 25. BONUS - 시스템 다크 모드 감지
+// ===========================================
+
+const systemTheme = window.matchMedia(
+    "(prefers-color-scheme: dark)"
+);
+
+const applySystemTheme = () => {
+
+    try {
+
+        const savedTheme = localStorage.getItem("theme");
+
+        // 사용자가 직접 선택한 테마를 우선 적용
+        if (savedTheme === "light" ||
+            savedTheme === "dark") {
+
+            return;
+
+        }
+
+    } catch (error) {
+
+        console.warn("저장된 테마 확인 실패", error);
+
+    }
+
+    currentTheme = systemTheme.matches
+        ? "dark"
+        : "light";
+
+    applyTheme();
+
+};
+
+applySystemTheme();
+
+systemTheme.addEventListener("change", applySystemTheme);
