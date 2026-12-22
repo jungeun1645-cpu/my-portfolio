@@ -791,3 +791,59 @@ section[id] {
         transform: none;
     }
 }
+
+/* ===========================================
+   24. GitHub API 프로젝트 스타일
+   =========================================== */
+
+#project-status {
+    text-align: center;
+    color: var(--muted-color);
+    margin: 20px 0;
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+
+.project-card p {
+    flex: 1;
+}
+
+.project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 20px;
+}
+
+.project-meta span {
+    padding: 5px 12px;
+    background-color: var(--background-color);
+    color: var(--primary-color);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+#retry-btn {
+    display: block;
+    margin: 20px auto;
+    padding: 12px 24px;
+    background-color: var(--primary-color);
+    color: var(--card-color);
+    border: none;
+    border-radius: 8px;
+    transition: var(--transition);
+}
+
+#retry-btn:hover {
+    opacity: 0.8;
+}
+
+#retry-btn[hidden] {
+    display: none;
+}

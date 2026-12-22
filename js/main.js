@@ -535,3 +535,236 @@ messageInput.addEventListener("input", () => {
     renderFormErrors();
 
 });
+
+// ===========================================
+// 16. GitHub API 요소 선택
+// ===========================================
+
+const githubUsername = "jungeun1645-cpu";
+
+const projectList = document.querySelector("#project-list");
+const projectStatus = document.querySelector("#project-status");
+const retryButton = document.querySelector("#retry-btn");
+
+
+// ===========================================
+// 17. 프로젝트 상태 관리
+// ===========================================
+
+const projectState = {
+    loading: false,
+    repositories: [],
+    error: ""
+};
+
+
+// ===========================================
+// 18. HTML 특수문자 처리
+// ===========================================
+
+const escapeHtml = (value) => {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
+};
+
+
+// ===========================================
+// 19. 프로젝트 화면 반영
+// ===========================================
+
+const renderProjects = () => {
+
+    projectList.innerHTML = "";
+    projectStatus.textContent = "";
+    retryButton.hidden = true;
+
+    // 로딩 상태
+    if (projectState.loading) {
+
+        projectStatus.textContent =
+            "프로젝트를 불러오는 중입니다...";
+
+        return;
+
+    }
+
+    // 오류 상태
+    if (projectState.error) {
+
+        projectStatus.textContent = projectState.error;
+
+        retryButton.hidden = false;
+
+        return;
+
+    }
+
+    // 빈 데이터 처리
+    if (projectState.repositories.length === 0) {
+
+        projectStatus.textContent =
+            "표시할 프로젝트가 없습니다.";
+
+        return;
+
+    }
+
+    // GitHub 데이터를 HTML 카드로 변환
+    const projectCards = projectState.repositories.map((repo) => {
+
+        // 구조 분해 할당
+        const {
+            name,
+            description,
+            language,
+            html_url,
+            stargazers_count
+        } = repo;
+
+        const safeUrl =
+            typeof html_url === "string" &&
+            html_url.startsWith("https://github.com/")
+                ? html_url
+                : "https://github.com/";
+
+        return `
+            <article class="project-card">
+
+                <h3>${escapeHtml(name)}</h3>
+
+                <p>
+                    ${escapeHtml(description || "프로젝트 설명이 없습니다.")}
+                </p>
+
+                <div class="project-meta">
+
+                    <span>
+                        ${escapeHtml(language || "기타")}
+                    </span>
+
+                    <span>
+                        ⭐ ${escapeHtml(stargazers_count || 0)}
+                    </span>
+
+                </div>
+
+                <a href="${escapeHtml(safeUrl)}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    View on GitHub ↗
+
+                </a>
+
+            </article>
+        `;
+
+    });
+
+    projectList.innerHTML = projectCards.join("");
+
+    projectStatus.textContent =
+        `총 ${projectState.repositories.length}개의 프로젝트`;
+
+};
+
+
+// ===========================================
+// 20. GitHub API 데이터 요청
+// ===========================================
+
+const fetchProjects = async () => {
+
+    // 중복 요청 방지
+    if (projectState.loading) {
+        return;
+    }
+
+    projectState.loading = true;
+    projectState.error = "";
+    projectState.repositories = [];
+
+    renderProjects();
+
+    try {
+
+        const apiUrl =
+            `https://api.github.com/users/${githubUsername}/repos?sort=updated&per_page=100`;
+
+        const response = await fetch(apiUrl);
+
+        // API 요청 제한 처리
+        if (response.status === 403 ||
+            response.status === 429) {
+
+            throw new Error(
+                "GitHub API 요청이 제한되었습니다. 잠시 후 다시 시도해 주세요."
+            );
+
+        }
+
+        // 기타 HTTP 오류 처리
+        if (!response.ok) {
+
+            throw new Error(
+                `GitHub API 오류 (${response.status})`
+            );
+
+        }
+
+        // JSON 데이터를 JavaScript 배열로 변환
+        const repositories = await response.json();
+
+        if (!Array.isArray(repositories)) {
+
+            throw new Error("잘못된 데이터 형식입니다.");
+
+        }
+
+        projectState.repositories = repositories;
+
+        console.log(
+            "GitHub 프로젝트 불러오기 성공:",
+            repositories.length
+        );
+
+    } catch (error) {
+
+        projectState.error =
+            `프로젝트를 불러올 수 없습니다. ${error.message}`;
+
+        console.error("GitHub API 오류:", error);
+
+    } finally {
+
+        projectState.loading = false;
+
+        renderProjects();
+
+    }
+
+};
+
+
+// ===========================================
+// 21. 다시 시도 버튼
+// ===========================================
+
+retryButton.addEventListener("click", () => {
+
+    fetchProjects();
+
+});
+
+
+// ===========================================
+// 22. 홈페이지 시작 시 프로젝트 불러오기
+// ===========================================
+
+fetchProjects();
