@@ -12,7 +12,7 @@
 
 외부 프레임워크 없이 순수 HTML, CSS, JavaScript를 사용하여 웹 개발의 기본 구조와 작동 원리를 학습했습니다.
 
-## 2. 프로젝트 링크
+## 2. 프로젝트 링크 및 주요 개념
 
 - GitHub 저장소  
   https://github.com/jungeun1645-cpu/my-portfolio
